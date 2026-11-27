@@ -1,0 +1,145 @@
+{
+  "release": "https://github.com/yuxuan6426/relic-digital-pavilion/releases/download/v1.0.0/",
+  "files": [
+    {
+      "path": "17-bronze-vessel-lid/MC440.mtl",
+      "bytes": 163,
+      "sha256": "ba9d44b5b7adc6b53bb49e942e3e8d525afcb3aa635fcdb81b163b42aeef86fb"
+    },
+    {
+      "path": "17-bronze-vessel-lid/MC440.obj",
+      "bytes": 145799453,
+      "sha256": "30b5f4848d799c654ad929fd672f9872808fd3712ad223d46bdf783eac3bbd7e"
+    },
+    {
+      "path": "17-bronze-vessel-lid/tex/MC440_Couvercle_du_Vase_Lei_8k_basecolor_s.jpg",
+      "bytes": 19778937,
+      "sha256": "33b4f886ca95379d54e069bccbd5dcac8ff62c821ed075ff1012a092b0619ed8"
+    },
+    {
+      "path": "17-bronze-vessel-lid/tex/MC440_Couvercle_du_Vase_Lei_8k_bump_subdiv.jpg",
+      "bytes": 19300460,
+      "sha256": "4560e42b0b6888a3d6fd4d5c82d88609a1c923bd6eb1cf2161813a1b90ac0515"
+    },
+    {
+      "path": "17-bronze-vessel-lid/tex/MC440_Couvercle_du_Vase_Lei_8k_metalness_s.jpg",
+      "bytes": 15319316,
+      "sha256": "8879dfe72b5b7ab399d6edca48093f3c65a92452a2bf8c04c1ff71f3248eeeb8"
+    },
+    {
+      "path": "17-bronze-vessel-lid/tex/MC440_Couvercle_du_Vase_Lei_8k_occlusion_s.jpg",
+      "bytes": 14453991,
+      "sha256": "08efc87bf06751b4fb1d4c78c60403ba0c721e90f75318ad4e61a7931c62662f"
+    },
+    {
+      "path": "17-bronze-vessel-lid/tex/MC440_Couvercle_du_Vase_Lei_8k_roughness_s.jpg",
+      "bytes": 15350522,
+      "sha256": "ca600b7c9c197ff177854c231855f98b0f0746409e61c9f95a6eb8da5eda76bc"
+    },
+    {
+      "path": "18-bronze-gui-vessel/tex/150625_mia337_000833_100_64Kfaces_OBJ3.jpeg",
+      "bytes": 8229103,
+      "sha256": "9a168e9c40216f9adb7f9f07ca0fb89b102d30143595f07019aee3d91b6a53dc"
+    },
+    {
+      "path": "18-bronze-gui-vessel/tex/150625_mia337_000833_100_64Kfaces_OBJ3_Nor.jpg",
+      "bytes": 11155543,
+      "sha256": "57fb7c8139ac5ce45eb6062330f11a86a8cc1bb442948b96e6273326fc4597ad"
+    },
+    {
+      "path": "18-bronze-gui-vessel/tex/150625_mia337_000833_100_64Kfaces_OBJ3_Spe.jpg",
+      "bytes": 11885605,
+      "sha256": "8357ac5e1f3ecc1888cf7f9620ee9125442542298ce9a78bce2babde909226f0"
+    },
+    {
+      "path": "18-bronze-gui-vessel/yu_chinese_food_vessel_obj.mtl",
+      "bytes": 243,
+      "sha256": "352399aa2518e4cec6d4ffa71339525d14c59b051564aa9e2b323f3693b08d66"
+    },
+    {
+      "path": "18-bronze-gui-vessel/yu_chinese_food_vessel_obj.obj",
+      "bytes": 8371744,
+      "sha256": "0bfda7ff2c1b38fa00fb2ceca6579c7381b6697fb0e8d8bfbba379930e306ef5"
+    },
+    {
+      "path": "19-porcelain-vessel/190521.mtl",
+      "bytes": 199,
+      "sha256": "d498b9aef8a29de332f3193ddf56017cb6f40680259f958efcf20348ae2fa247"
+    },
+    {
+      "path": "19-porcelain-vessel/190521.obj",
+      "bytes": 8348081,
+      "sha256": "2e9231b2dd0e46d59492933c33684791b436eff761e0e1b924cf5fb6714b97bf"
+    },
+    {
+      "path": "19-porcelain-vessel/tex/190521_mia337_127611_100_64Kmesh_OBJ.jpeg",
+      "bytes": 2882734,
+      "sha256": "86cbf3cca21f075f6c61cb9aa09cc117585b1e780dfdb6608d6818f00b204adb"
+    },
+    {
+      "path": "19-porcelain-vessel/tex/190521_mia337_127611_100_64Kmesh_Specular.jpeg",
+      "bytes": 2585474,
+      "sha256": "e844a2be617b5ac759279cef95c259c002e7e99108c7610672d4fe782dd53aa2"
+    },
+    {
+      "path": "20-bronze-vase/MC.mtl",
+      "bytes": 158,
+      "sha256": "64bb95398a00e5b76467801a3be0eba3b8241e70d1edada092c4bd6d4865eff8"
+    },
+    {
+      "path": "20-bronze-vase/MC.obj",
+      "bytes": 146681546,
+      "sha256": "d126f9ad35c8fc376935467541ccc79095b58adf5720abdb20d47ed77ffe233d"
+    },
+    {
+      "path": "20-bronze-vase/tex/MC_440_Vase_Lei_1x8k_basecolor_subdiv.jpg",
+      "bytes": 41991198,
+      "sha256": "fe2cc323bc98c689eecce5eecb3acaf0bfd93c97a5f71017438625fc4ea017f3"
+    },
+    {
+      "path": "20-bronze-vase/tex/MC_440_Vase_Lei_1x8k_bump_subdiv.jpg",
+      "bytes": 38591417,
+      "sha256": "6051b9ca581326d125842f565266d0344d2a14330a975969f25c7cc1218d44d0"
+    },
+    {
+      "path": "20-bronze-vase/tex/MC_440_Vase_Lei_1x8k_metalness_subdiv.jpg",
+      "bytes": 37463600,
+      "sha256": "48210c489ae7518437727af451fb06de6126876850258bfd06cecdbf0dc69dd4"
+    },
+    {
+      "path": "20-bronze-vase/tex/MC_440_Vase_Lei_1x8k_occlusion_subdiv.jpg",
+      "bytes": 24230129,
+      "sha256": "910014d81cda1749a3fa084631828bba2e5604288bf9d40fb350a7ec5efa81f7"
+    },
+    {
+      "path": "20-bronze-vase/tex/MC_440_Vase_Lei_1x8k_roughness_subdiv.jpg",
+      "bytes": 36148020,
+      "sha256": "4cbf32fc2522f81d0f4f54e146dd2c045cef8b94edeaa7634355fe37fdf10043"
+    },
+    {
+      "path": "21-dragon-relief-wall/degon_circle_reuv.mtl",
+      "bytes": 204,
+      "sha256": "e7582036fe3cfe5ae2285789f421df9dd4903f8b42d8857a77b10639679fb844"
+    },
+    {
+      "path": "21-dragon-relief-wall/degon_circle_reuv.obj",
+      "bytes": 10916121,
+      "sha256": "865e30a0cbfae23ac8b8d038be25e2c16b32c543e856a13fb456fb72e2a73084"
+    },
+    {
+      "path": "21-dragon-relief-wall/tex/degon_circle_reuv_u1_bump.jpeg",
+      "bytes": 3023159,
+      "sha256": "5ca249f64df8959520ecd686790bc70a30eb320e156525174175b043a54952ef"
+    },
+    {
+      "path": "21-dragon-relief-wall/tex/degon_circle_reuv_u1_c.jpg",
+      "bytes": 4404608,
+      "sha256": "fdae6255788e794020e33931a890ee1e571a2628f4a9c9ba2c968cf66390adda"
+    },
+    {
+      "path": "21-dragon-relief-wall/tex/degon_circle_reuv_u1_metal.jpeg",
+      "bytes": 3485743,
+      "sha256": "6af832b817173c35f46c21c2ba3e2517a306d5cba86dea5286c4b0fa3d870397"
+    }
+  ]
+}

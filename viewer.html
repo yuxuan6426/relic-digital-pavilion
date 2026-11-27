@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文物3D模型查看器</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        #container {
+            width: 100vw;
+            height: 100vh;
+        }
+        #controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 100;
+            max-width: 300px;
+        }
+        #controls h2 {
+            margin: 0 0 15px 0;
+            color: #333;
+            font-size: 18px;
+        }
+        #controls label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: bold;
+        }
+        #controls select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 50px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            z-index: 200;
+            text-align: center;
+        }
+        #loading.hidden {
+            display: none;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        #info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            color: #333;
+            font-size: 12px;
+            max-width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div id="container"></div>
+
+    <div id="controls">
+        <h2>🏺 文物3D模型查看器</h2>
+        <label for="modelSelect">选择模型：</label>
+        <select id="modelSelect">
+            <option value="18-bronze-gui-vessel/yu_chinese_food_vessel_obj.obj">中国古代青铜器簋器皿</option>
+            <option value="17-bronze-vessel-lid/MC440.obj">中国古代青铜器盖子</option>
+            <option value="19-porcelain-vessel/190521.obj">中国古代瓷器</option>
+            <option value="20-bronze-vase/MC.obj">中国古代青铜器无盖花瓶</option>
+            <option value="21-dragon-relief-wall/degon_circle_reuv.obj">龙吐珠圆形照壁浮雕</option>
+        </select>
+    </div>
+
+    <div id="loading">
+        <div class="spinner"></div>
+        <div>加载模型中...</div>
+    </div>
+
+    <div id="info">
+        <strong>操作说明：</strong><br>
+        🖱️ 左键拖动：旋转<br>
+        🖱️ 右键拖动：平移<br>
+        🖱️ 滚轮：缩放
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+        import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
+
+        let scene, camera, renderer, controls;
+        let currentModel = null;
+
+        function init() {
+            const container = document.getElementById('container');
+
+            // 创建场景
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf0f0f0);
+            scene.fog = new THREE.Fog(0xf0f0f0, 200, 1000);
+
+            // 创建相机
+            camera = new THREE.PerspectiveCamera(
+                45,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                2000
+            );
+            camera.position.set(0, 50, 150);
+
+            // 创建渲染器
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // 添加环境光
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            // 添加主光源
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(100, 100, 50);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.mapSize.width = 2048;
+            directionalLight.shadow.mapSize.height = 2048;
+            scene.add(directionalLight);
+
+            // 添加补光
+            const fillLight = new THREE.DirectionalLight(0xffffff, 0.3);
+            fillLight.position.set(-100, 50, -50);
+            scene.add(fillLight);
+
+            // 添加点光源
+            const pointLight = new THREE.PointLight(0xffffff, 0.5);
+            pointLight.position.set(0, 100, 0);
+            scene.add(pointLight);
+
+            // 添加地面网格
+            const gridHelper = new THREE.GridHelper(200, 20, 0x888888, 0xcccccc);
+            scene.add(gridHelper);
+
+            // 添加坐标轴辅助线
+            const axesHelper = new THREE.AxesHelper(50);
+            scene.add(axesHelper);
+
+            // 添加轨道控制器
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.screenSpacePanning = false;
+            controls.minDistance = 10;
+            controls.maxDistance = 500;
+            controls.maxPolarAngle = Math.PI / 2;
+
+            // 监听窗口大小变化
+            window.addEventListener('resize', onWindowResize);
+
+            // 监听模型选择变化
+            document.getElementById('modelSelect').addEventListener('change', (e) => {
+                loadModel(e.target.value);
+            });
+
+            // 加载默认模型
+            loadModel(document.getElementById('modelSelect').value);
+
+            // 开始动画循环
+            animate();
+        }
+
+        function loadModel(modelPath) {
+            const loading = document.getElementById('loading');
+            loading.classList.remove('hidden');
+
+            // 移除当前模型
+            if (currentModel) {
+                scene.remove(currentModel);
+                currentModel = null;
+            }
+
+            // 获取模型的目录路径和文件名
+            const pathParts = modelPath.split('/');
+            const fileName = pathParts[pathParts.length - 1];
+            const basePath = pathParts.slice(0, -1).join('/') + '/';
+            const mtlPath = basePath + fileName.replace('.obj', '.mtl');
+
+            // 先加载 MTL 材质文件
+            const mtlLoader = new MTLLoader();
+            // 设置材质路径为模型目录
+            mtlLoader.setPath(basePath);
+            // 设置纹理路径为 tex 子目录
+            mtlLoader.setResourcePath(basePath + 'tex/');
+            mtlLoader.load(
+                fileName.replace('.obj', '.mtl'),
+                (materials) => {
+                    materials.preload();
+
+                    // 使用材质加载 OBJ 模型
+                    const objLoader = new OBJLoader();
+                    objLoader.setMaterials(materials);
+                    objLoader.load(
+                        modelPath,
+                        (object) => {
+                            // 计算模型的包围盒
+                            const box = new THREE.Box3().setFromObject(object);
+                            const center = box.getCenter(new THREE.Vector3());
+                            const size = box.getSize(new THREE.Vector3());
+
+                            // 将模型居中
+                            object.position.sub(center);
+
+                            // 计算缩放比例，使模型适合视图
+                            const maxDim = Math.max(size.x, size.y, size.z);
+                            const scale = 50 / maxDim;
+                            object.scale.setScalar(scale);
+
+                            // 启用阴影
+                            object.traverse((child) => {
+                                if (child instanceof THREE.Mesh) {
+                                    child.castShadow = true;
+                                    child.receiveShadow = true;
+                                }
+                            });
+
+                            scene.add(object);
+                            currentModel = object;
+
+                            // 调整相机位置
+                            const distance = maxDim * scale * 2;
+                            camera.position.set(distance, distance * 0.5, distance);
+                            controls.target.set(0, 0, 0);
+                            controls.update();
+
+                            loading.classList.add('hidden');
+                        },
+                        (xhr) => {
+                            const percent = (xhr.loaded / xhr.total * 100).toFixed(0);
+                            console.log(`OBJ 加载进度: ${percent}%`);
+                        },
+                        (error) => {
+                            console.error('加载 OBJ 模型时出错:', error);
+                            loading.classList.add('hidden');
+                            alert('加载模型失败，请检查文件路径是否正确');
+                        }
+                    );
+                },
+                (xhr) => {
+                    const percent = (xhr.loaded / xhr.total * 100).toFixed(0);
+                    console.log(`MTL 加载进度: ${percent}%`);
+                },
+                (error) => {
+                    console.error('加载 MTL 材质时出错:', error);
+                    // 如果 MTL 加载失败，尝试只加载 OBJ
+                    console.log('尝试只加载 OBJ 文件...');
+                    loadOBJOnly(modelPath);
+                }
+            );
+        }
+
+        function loadOBJOnly(modelPath) {
+            const loading = document.getElementById('loading');
+            loading.classList.remove('hidden');
+
+            const loader = new OBJLoader();
+            loader.load(
+                modelPath,
+                (object) => {
+                    const box = new THREE.Box3().setFromObject(object);
+                    const center = box.getCenter(new THREE.Vector3());
+                    const size = box.getSize(new THREE.Vector3());
+
+                    object.position.sub(center);
+
+                    const maxDim = Math.max(size.x, size.y, size.z);
+                    const scale = 50 / maxDim;
+                    object.scale.setScalar(scale);
+
+                    object.traverse((child) => {
+                        if (child instanceof THREE.Mesh) {
+                            child.material = new THREE.MeshPhongMaterial({
+                                color: 0x8B7355,
+                                shininess: 30,
+                                specular: 0x444444,
+                                flatShading: false
+                            });
+                            child.castShadow = true;
+                            child.receiveShadow = true;
+                        }
+                    });
+
+                    scene.add(object);
+                    currentModel = object;
+
+                    const distance = maxDim * scale * 2;
+                    camera.position.set(distance, distance * 0.5, distance);
+                    controls.target.set(0, 0, 0);
+                    controls.update();
+
+                    loading.classList.add('hidden');
+                },
+                (xhr) => {
+                    const percent = (xhr.loaded / xhr.total * 100).toFixed(0);
+                    console.log(`加载进度: ${percent}%`);
+                },
+                (error) => {
+                    console.error('加载模型时出错:', error);
+                    loading.classList.add('hidden');
+                    alert('加载模型失败，请检查文件路径是否正确');
+                }
+            );
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // 初始化场景
+        init();
+    </script>
+</body>
+</html>

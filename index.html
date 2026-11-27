@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0a0c0f" />
+    <title>吉金 · 窑火 · 瑞兽 —— 3D 数字文物在线展台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app-shell" class="mode-kiosk">
+      <div id="viewport-frame">
+        <!-- 博物馆消光暗场聚光背景 -->
+        <div id="stage-backdrop" aria-hidden="true"></div>
+
+        <!-- Three.js WebGL 舞台 -->
+        <div id="canvas-host" role="region" aria-label="三维文物交互展台"></div>
+
+        <!-- 3D 细部看点锚点投影层 -->
+        <div id="hotspot-layer" aria-live="polite"></div>
+
+        <!-- 加载宣纸墨韵遮罩 -->
+        <div id="loading-veil" class="visible" role="status" aria-live="polite">
+          <div class="loading-medallion">
+            <span class="loading-seal">典藏</span>
+            <div class="loading-ring"></div>
+          </div>
+          <p id="loading-title" class="loading-title">正在开启数字展柜...</p>
+          <div class="loading-bar-track">
+            <div id="loading-bar-fill" class="loading-bar-fill"></div>
+          </div>
+          <p id="loading-sub" class="loading-sub">校准物理级吉金与瓷釉光影</p>
+        </div>
+
+        <!-- 顶栏：展览题名 + 双端视图切换 + 画质切换 + 序言 -->
+        <header class="pavilion-header">
+          <div class="brand-block">
+            <span class="vermilion-seal" aria-hidden="true">博古<br />雅集</span>
+            <div class="brand-titles">
+              <h1 id="exhibition-title">吉金 · 窑火 · 瑞兽</h1>
+              <p id="exhibition-subtitle">海外遗珍与东亚造物数字雅集</p>
+            </div>
+            <button
+              type="button"
+              id="btn-preface-mobile"
+              class="ghost-pill mobile-preface-btn"
+              title="阅读策展序言与手势说明"
+            >
+              策展序
+            </button>
+          </div>
+
+          <div class="header-actions">
+            <div class="segmented-pill" role="group" aria-label="展陈终端模式切换">
+              <button type="button" class="seg-btn active" data-view-mode="auto" title="根据屏幕比例自动切换大屏或手机布局">
+                自适应
+              </button>
+              <button type="button" class="seg-btn" data-view-mode="kiosk" title="切换至展馆横屏触控大屏模式">
+                展馆大屏
+              </button>
+              <button type="button" class="seg-btn" data-view-mode="mobile" title="切换至手机竖屏掌上云展馆模式">
+                手机云展
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="btn-quality-toggle"
+              class="ghost-pill"
+              title="切换标准高清或轻量流畅档位"
+            >
+              <span class="dot-indicator"></span>
+              <span id="quality-label">高清典藏</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-raw-8k"
+              class="ghost-pill raw-8k-pill kiosk-only"
+              title="直读当前展品的原始网格与贴图，西周铜罍支持 8K。文件较大，建议在桌面端使用宽带加载。"
+            >
+              <span class="raw-badge">8K</span>
+              <span id="raw-8k-label">原片无损</span>
+            </button>
+
+            <button
+              type="button"
+              id="btn-preface"
+              class="ghost-pill icon-pill desktop-preface-btn"
+              title="阅读策展序言与手势说明"
+              aria-label="策展序言与操作指引"
+            >
+              策展序
+            </button>
+          </div>
+        </header>
+
+        <!-- 交互浮窗：观物侧光手电面板 / 器盖合璧拆解滑杆 -->
+        <div id="floating-inspector" class="floating-inspector hidden"></div>
+
+        <!-- 大屏无人值守自动巡展字幕横幅 -->
+        <div id="attract-banner" class="attract-banner hidden" role="status">
+          <div class="attract-badge">
+            <span class="pulse-dot"></span>
+            <span>展厅自动巡展中 · 轻触屏幕任意处即可亲手把玩</span>
+          </div>
+          <p id="attract-quote" class="attract-quote"></p>
+          <div class="attract-progress">
+            <div id="attract-progress-bar" class="attract-progress-bar"></div>
+          </div>
+        </div>
+
+        <!-- 浮动工具条（视角预设 + 核⼼交互控制） -->
+        <div id="stage-toolbar" class="stage-toolbar">
+          <div id="preset-strip" class="preset-strip" role="group" aria-label="观赏视角预设"></div>
+          <div class="tool-buttons">
+            <button type="button" id="btn-reset-cam" class="tool-btn" title="回到初始正视机位">
+              <span>复位</span>
+            </button>
+            <button type="button" id="btn-autorotate" class="tool-btn active" title="开启或暂停文物缓慢自转">
+              <span>缓转</span>
+            </button>
+            <button type="button" id="btn-raking-light" class="tool-btn" title="打一束低角度斜侧光，细看纹饰刀工起伏">
+              <span>侧光手电</span>
+            </button>
+            <button type="button" id="btn-reunion" class="tool-btn highlight-btn hidden" title="将 M.C.440 西周青铜罍器盖与器身同台合璧">
+              <span>器盖合璧</span>
+            </button>
+            <button type="button" id="btn-attract" class="tool-btn kiosk-only" title="启动展馆大屏无人值守自动导览巡展">
+              <span>自动巡展</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧博古展签面板（大屏为悬浮立轴卡，手机端为三段式上拉抽屉） -->
+        <aside id="curatorial-panel" class="curatorial-panel drawer-peek" aria-label="文物策展导赏展签">
+          <button
+            type="button"
+            id="drawer-handle"
+            class="drawer-handle"
+            aria-label="展开或收起展签抽屉"
+          >
+            <span class="drawer-grip"></span>
+            <span id="drawer-hint" class="drawer-hint">点按切换展签高度</span>
+          </button>
+
+          <div class="panel-corner corner-tl" aria-hidden="true"></div>
+          <div class="panel-corner corner-tr" aria-hidden="true"></div>
+          <div class="panel-corner corner-bl" aria-hidden="true"></div>
+          <div class="panel-corner corner-br" aria-hidden="true"></div>
+
+          <div class="plaque-header">
+            <div class="plaque-index-row">
+              <span id="relic-numeral" class="relic-numeral">壹</span>
+              <span class="index-divider">/ 伍</span>
+              <span id="relic-category" class="relic-category">商周吉金 · 盛食礼器</span>
+              <span id="relic-seal" class="relic-mini-seal">吉金宝尊</span>
+            </div>
+            <h2 id="relic-title" class="relic-title">商代晚期 高浮雕饕餮纹青铜盂</h2>
+            <p id="relic-original-title" class="relic-original-title">
+              Bronze Food Vessel (Yu / Gui) with Taotie Masks
+            </p>
+
+            <!-- 手机端收起态快捷切器按钮组 -->
+            <div class="mobile-quick-nav">
+              <button type="button" id="btn-mob-prev" class="mob-nav-btn">‹ 上一器</button>
+              <button type="button" id="btn-mob-expand" class="mob-nav-btn primary">展签导赏 ▲</button>
+              <button type="button" id="btn-mob-next" class="mob-nav-btn">下一器 ›</button>
+            </div>
+          </div>
+
+          <nav class="plaque-tabs" role="tablist" aria-label="展签内容分区">
+            <button type="button" class="tab-btn active" role="tab" data-tab="story">策展手记</button>
+            <button type="button" class="tab-btn" role="tab" data-tab="hotspots">微观看点</button>
+            <button type="button" class="tab-btn" role="tab" data-tab="archive">器物档案</button>
+          </nav>
+
+          <div id="plaque-body" class="plaque-body"></div>
+        </aside>
+
+        <!-- 底部五器巡礼船坞 -->
+        <nav id="relic-dock" class="relic-dock" aria-label="馆藏文物切换栏"></nav>
+
+        <!-- 策展序言与手势指引弹窗 -->
+        <div id="preface-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+          <div class="modal-card">
+            <div class="modal-head">
+              <span class="vermilion-seal small">策展<br />手记</span>
+              <div>
+                <h3 id="modal-heading">关于本座数字展台</h3>
+                <p class="modal-sub">DIGITAL CURATORIAL NOTES &amp; INTERACTION GUIDE</p>
+              </div>
+              <button type="button" id="btn-close-modal" class="modal-close" aria-label="关闭弹窗">✕</button>
+            </div>
+            <p id="preface-text" class="preface-prose"></p>
+            <div class="gesture-grid">
+              <div class="gesture-item">
+                <strong>单指 / 左键拖曳</strong>
+                <span>360° 环绕审视器物造型与包浆流转</span>
+              </div>
+              <div class="gesture-item">
+                <strong>双指捏合 / 滚轮</strong>
+                <span>无级推近微距，细察范线、釉泡与刀口</span>
+              </div>
+              <div class="gesture-item">
+                <strong>点选泥金看点圆标</strong>
+                <span>镜头平滑推近特写，同步展开细节考据</span>
+              </div>
+              <div class="gesture-item">
+                <strong>侧光手电 &amp; 器盖合璧</strong>
+                <span>低角度掠射光看浮雕起伏；西周铜罍支持盖身合璧拆解</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

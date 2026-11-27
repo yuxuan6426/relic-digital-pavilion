@@ -1,0 +1,391 @@
+{
+  "generatedAt": "2026-11-27T11:55:37.175Z",
+  "artifacts": {
+    "lei-body": {
+      "bounds": {
+        "min": [
+          -0.7133,
+          0,
+          -0.6002
+        ],
+        "max": [
+          0.7133,
+          1.58,
+          0.6002
+        ],
+        "size": [
+          1.4266,
+          1.58,
+          1.2003
+        ],
+        "rawCenterXZ": [
+          -0.0305,
+          0.9985
+        ],
+        "rawMinMaxY": [
+          -0.169,
+          1.411
+        ]
+      },
+      "hotspots": {
+        "lei-shoulder-handles": {
+          "position": [
+            0.6016,
+            0.9486,
+            0.0691
+          ],
+          "normal": [
+            0.9727,
+            0.2171,
+            0.0816
+          ]
+        },
+        "lei-belly-taotie": {
+          "position": [
+            -0.0001,
+            0.7729,
+            0.5859
+          ],
+          "normal": [
+            -0.0179,
+            -0.2419,
+            0.9701
+          ]
+        },
+        "lei-lower-loop": {
+          "position": [
+            0.0241,
+            0.3999,
+            0.4364
+          ],
+          "normal": [
+            -0.1556,
+            -0.5483,
+            0.8217
+          ]
+        }
+      },
+      "hd": {
+        "file": "models/lei-body-hd.glb",
+        "sizeMb": 9.15,
+        "triangles": 129999
+      },
+      "mobile": {
+        "file": "models/lei-body-mobile.glb",
+        "sizeMb": 2.3,
+        "triangles": 37051
+      }
+    },
+    "lei-lid": {
+      "bounds": {
+        "min": [
+          -0.4025,
+          0,
+          -0.3973
+        ],
+        "max": [
+          0.4025,
+          0.8767,
+          0.3973
+        ],
+        "size": [
+          0.805,
+          0.8767,
+          0.7946
+        ],
+        "rawCenterXZ": [
+          -0.0434,
+          0.9391
+        ],
+        "rawMinMaxY": [
+          -0.4474,
+          0.4293
+        ]
+      },
+      "hotspots": {
+        "lid-knob-top": {
+          "position": [
+            0.0141,
+            0.8016,
+            0.0231
+          ],
+          "normal": [
+            -0.2133,
+            0.7609,
+            0.6128
+          ]
+        },
+        "lid-dome-whorl": {
+          "position": [
+            0.1391,
+            0.4043,
+            0.1584
+          ],
+          "normal": [
+            0.2692,
+            0.1486,
+            0.9515
+          ]
+        },
+        "lid-rim-flange": {
+          "position": [
+            -0.2773,
+            0.1006,
+            0.2766
+          ],
+          "normal": [
+            -0.7003,
+            -0.2137,
+            0.6811
+          ]
+        }
+      },
+      "hd": {
+        "file": "models/lei-lid-hd.glb",
+        "sizeMb": 6,
+        "triangles": 120000
+      },
+      "mobile": {
+        "file": "models/lei-lid-mobile.glb",
+        "sizeMb": 1.77,
+        "triangles": 39925
+      }
+    },
+    "shang-yu": {
+      "bounds": {
+        "min": [
+          -0.707,
+          0,
+          -0.7041
+        ],
+        "max": [
+          0.707,
+          0.9956,
+          0.7041
+        ],
+        "size": [
+          1.414,
+          0.9956,
+          1.4081
+        ],
+        "rawCenterXZ": [
+          0.013,
+          -0.0075
+        ],
+        "rawMinMaxY": [
+          0.0103,
+          1.0059
+        ]
+      },
+      "hotspots": {
+        "yu-taotie-eyes": {
+          "position": [
+            0.0024,
+            0.542,
+            0.6085
+          ],
+          "normal": [
+            0.0185,
+            0.142,
+            0.9897
+          ]
+        },
+        "yu-flared-handles": {
+          "position": [
+            0.6683,
+            0.6661,
+            -0.0083
+          ],
+          "normal": [
+            0.4948,
+            -0.273,
+            0.825
+          ]
+        },
+        "yu-ring-foot": {
+          "position": [
+            0.1715,
+            0.1633,
+            0.4073
+          ],
+          "normal": [
+            0.1997,
+            -0.209,
+            0.9573
+          ]
+        }
+      },
+      "hd": {
+        "file": "models/shang-yu-hd.glb",
+        "sizeMb": 3.76,
+        "triangles": 63936
+      },
+      "mobile": {
+        "file": "models/shang-yu-mobile.glb",
+        "sizeMb": 1.03,
+        "triangles": 32000
+      }
+    },
+    "kalong-vase": {
+      "bounds": {
+        "min": [
+          -0.3958,
+          0,
+          -0.3951
+        ],
+        "max": [
+          0.3958,
+          1.228,
+          0.3951
+        ],
+        "size": [
+          0.7915,
+          1.228,
+          0.7902
+        ],
+        "rawCenterXZ": [
+          0,
+          0
+        ],
+        "rawMinMaxY": [
+          -0.2742,
+          0.9538
+        ]
+      },
+      "hotspots": {
+        "vase-underglaze-fish": {
+          "position": [
+            0.0297,
+            0.5083,
+            0.3238
+          ],
+          "normal": [
+            0.08,
+            0.5058,
+            0.859
+          ]
+        },
+        "vase-lug-ears": {
+          "position": [
+            0.1336,
+            0.79,
+            0.0177
+          ],
+          "normal": [
+            0.8309,
+            0.5049,
+            0.2338
+          ]
+        },
+        "vase-raincloud-glaze": {
+          "position": [
+            -0.217,
+            0.4404,
+            -0.2876
+          ],
+          "normal": [
+            -0.5544,
+            0.3674,
+            -0.7468
+          ]
+        }
+      },
+      "hd": {
+        "file": "models/kalong-vase-hd.glb",
+        "sizeMb": 2.56,
+        "triangles": 64000
+      },
+      "mobile": {
+        "file": "models/kalong-vase-mobile.glb",
+        "sizeMb": 0.89,
+        "triangles": 32000
+      }
+    },
+    "dragon-wall": {
+      "bounds": {
+        "min": [
+          -0.6281,
+          0.08,
+          -0.0887
+        ],
+        "max": [
+          0.6281,
+          1.3899,
+          0.0887
+        ],
+        "size": [
+          1.2562,
+          1.3099,
+          0.1774
+        ],
+        "rawCenterXZ": [
+          -0.0657,
+          0.105
+        ],
+        "rawMinMaxY": [
+          -0.2431,
+          1.0667
+        ]
+      },
+      "hotspots": {
+        "dragon-head-pearl": {
+          "position": [
+            -0.0188,
+            0.8056,
+            0.0332
+          ],
+          "normal": [
+            -0.0917,
+            -0.4748,
+            0.8753
+          ]
+        },
+        "dragon-coiled-scales": {
+          "position": [
+            0.2814,
+            0.5416,
+            0.0084
+          ],
+          "normal": [
+            -0.0018,
+            0.1043,
+            0.9945
+          ]
+        },
+        "dragon-cloud-border": {
+          "position": [
+            -0.472,
+            0.4331,
+            0.0122
+          ],
+          "normal": [
+            -0.0244,
+            -0.0098,
+            0.9997
+          ]
+        }
+      },
+      "hd": {
+        "file": "models/dragon-wall-hd.glb",
+        "sizeMb": 3.24,
+        "triangles": 75973
+      },
+      "mobile": {
+        "file": "models/dragon-wall-mobile.glb",
+        "sizeMb": 1.45,
+        "triangles": 33999
+      }
+    }
+  },
+  "reunionAlignment": {
+    "bodyId": "lei-body",
+    "lidId": "lei-lid",
+    "closedLidPosition": [
+      0,
+      1.532,
+      0
+    ],
+    "explodedDeltaY": 0.52,
+    "combinedHeightClosed": 2.4087
+  }
+}

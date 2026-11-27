@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.vscode/
+.DS_Store
+*.log
+.env
+.env.*
+__pycache__/
+*.pyc
+
+# Full-resolution exhibit media is distributed as individual Release assets.
+/17-bronze-vessel-lid/
+/18-bronze-gui-vessel/
+/19-porcelain-vessel/
+/20-bronze-vase/
+/21-dragon-relief-wall/

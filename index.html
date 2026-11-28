@@ -103,9 +103,6 @@
           </div>
         </header>
 
-        <!-- 交互浮窗：观物侧光手电面板 / 器盖合璧拆解滑杆 -->
-        <div id="floating-inspector" class="floating-inspector hidden"></div>
-
         <!-- 大屏无人值守自动巡展字幕横幅 -->
         <div id="attract-banner" class="attract-banner hidden" role="status">
           <div class="attract-badge">
@@ -118,25 +115,31 @@
           </div>
         </div>
 
-        <!-- 浮动工具条（视角预设 + 核⼼交互控制） -->
-        <div id="stage-toolbar" class="stage-toolbar">
-          <div id="preset-strip" class="preset-strip" role="group" aria-label="观赏视角预设"></div>
-          <div class="tool-buttons">
-            <button type="button" id="btn-reset-cam" class="tool-btn" title="回到初始正视机位">
-              <span>复位</span>
-            </button>
-            <button type="button" id="btn-autorotate" class="tool-btn active" title="开启或暂停文物缓慢自转">
-              <span>缓转</span>
-            </button>
-            <button type="button" id="btn-raking-light" class="tool-btn" title="打一束低角度斜侧光，细看纹饰刀工起伏">
-              <span>侧光手电</span>
-            </button>
-            <button type="button" id="btn-reunion" class="tool-btn highlight-btn hidden" title="将 M.C.440 西周青铜罍器盖与器身同台合璧">
-              <span>器盖合璧</span>
-            </button>
-            <button type="button" id="btn-attract" class="tool-btn kiosk-only" title="启动展馆大屏无人值守自动导览巡展">
-              <span>自动巡展</span>
-            </button>
+        <!-- 舞台交互控制组（大屏端垂直堆叠防折行重叠，手机端自动解耦至上下安全区） -->
+        <div id="stage-controls" class="stage-controls">
+          <!-- 交互浮窗：观物侧光手电面板 / 器盖合璧拆解滑杆 -->
+          <div id="floating-inspector" class="floating-inspector hidden"></div>
+
+          <!-- 浮动工具条（视角预设 + 核心交互控制） -->
+          <div id="stage-toolbar" class="stage-toolbar">
+            <div id="preset-strip" class="preset-strip" role="group" aria-label="观赏视角预设"></div>
+            <div class="tool-buttons">
+              <button type="button" id="btn-reset-cam" class="tool-btn" title="回到初始正视机位">
+                <span>复位</span>
+              </button>
+              <button type="button" id="btn-autorotate" class="tool-btn active" title="开启或暂停文物缓慢自转">
+                <span>缓转</span>
+              </button>
+              <button type="button" id="btn-raking-light" class="tool-btn" title="打一束低角度斜侧光，细看纹饰刀工起伏">
+                <span>侧光手电</span>
+              </button>
+              <button type="button" id="btn-reunion" class="tool-btn highlight-btn hidden" title="将 M.C.440 西周青铜罍器盖与器身同台合璧">
+                <span>器盖合璧</span>
+              </button>
+              <button type="button" id="btn-attract" class="tool-btn kiosk-only" title="启动展馆大屏无人值守自动导览巡展">
+                <span>自动巡展</span>
+              </button>
+            </div>
           </div>
         </div>
 

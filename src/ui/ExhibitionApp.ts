@@ -45,6 +45,7 @@ export class ExhibitionApp {
   private readonly kioskIdleTimeoutMs = 60000;
 
   private pinElements = new Map<string, HTMLButtonElement>();
+  private layoutObserver: ResizeObserver | null = null;
 
   constructor(manifest: GeneratedManifest) {
     this.manifest = manifest;
@@ -67,6 +68,7 @@ export class ExhibitionApp {
     this.initStaticTexts();
     this.renderDock();
     this.bindEvents();
+    this.initLayoutMetricsObserver();
     this.setDrawerState('peek');
     this.syncResponsiveMode(false);
     this.selectRelic(0);
@@ -193,31 +195,48 @@ export class ExhibitionApp {
     document.getElementById('btn-raking-light')!.addEventListener('click', () => {
       this.handleUserActivity();
       if (this.inspectorMode === 'raking' && this.rakingEnabled) {
-        this.rakingEnabled = false;
-        this.inspectorMode = 'none';
-      } else {
-        this.rakingEnabled = true;
-        this.inspectorMode = 'raking';
+        this.disableRakingLight();
+        return;
+      }
+      this.rakingEnabled = true;
+      this.inspectorMode = 'raking';
+      if (this.effectiveMobile && this.drawerState !== 'peek') {
+        this.setDrawerState('peek');
       }
       this.stage.setRakingLight({
-        enabled: this.rakingEnabled,
+        enabled: true,
         azimuthDeg: this.rakingAzimuth,
         elevationDeg: this.rakingElevation,
         pointerFollow: this.rakingFollow
       });
-      document.getElementById('btn-raking-light')!.classList.toggle('active', this.rakingEnabled);
+      document.getElementById('btn-raking-light')!.classList.add('active');
       this.renderInspector();
     });
 
     document.getElementById('btn-reunion')!.addEventListener('click', () => {
       this.handleUserActivity();
-      this.reunionEnabled = !this.reunionEnabled;
-      this.reunionExplodePct = 0;
-      this.inspectorMode = this.reunionEnabled ? 'reunion' : 'none';
-      document.getElementById('btn-reunion')!.classList.toggle('active', this.reunionEnabled);
-      this.stage.setReunionExplode(0);
-      this.stage.loadRelic(this.currentRelic, this.effectiveQuality, { reunion: this.reunionEnabled });
-      this.renderInspector();
+      if (!this.reunionEnabled) {
+        this.reunionEnabled = true;
+        this.reunionExplodePct = 0;
+        this.inspectorMode = 'reunion';
+        if (this.effectiveMobile && this.drawerState !== 'peek') {
+          this.setDrawerState('peek');
+        }
+        document.getElementById('btn-reunion')!.classList.add('active');
+        this.stage.setReunionExplode(0);
+        this.stage.loadRelic(this.currentRelic, this.effectiveQuality, { reunion: true });
+        this.renderInspector();
+        return;
+      }
+      if (this.inspectorMode !== 'reunion') {
+        this.inspectorMode = 'reunion';
+        if (this.effectiveMobile && this.drawerState !== 'peek') {
+          this.setDrawerState('peek');
+        }
+        this.renderInspector();
+        return;
+      }
+      this.disableReunion();
     });
 
     document.getElementById('btn-attract')!.addEventListener('click', () => {
@@ -269,10 +288,17 @@ export class ExhibitionApp {
       if (lbl) lbl.textContent = '原片无损';
     }
 
+    if (this.effectiveMobile && this.drawerState !== 'peek' && this.inspectorMode !== 'none') {
+      this.inspectorMode = 'none';
+      this.renderInspector();
+    }
+
+    this.syncLayoutMetrics();
     this.stage.setLayoutMode(this.effectiveMobile);
 
-    // 触发画布尺寸重算
+    // 触发画布与动态安全区尺寸重算
     requestAnimationFrame(() => {
+      this.syncLayoutMetrics();
       this.stage.setLayoutMode(this.effectiveMobile);
     });
 
@@ -313,6 +339,7 @@ export class ExhibitionApp {
     this.rebuildHotspotPins();
     this.renderPlaqueBody();
     this.renderInspector();
+    this.syncLayoutMetrics();
 
     this.stage.loadRelic(relic, this.effectiveQuality, { reunion: this.reunionEnabled });
   }
@@ -422,6 +449,12 @@ export class ExhibitionApp {
   }
 
   private syncProjectedHotspots(points: HotspotScreenPoint[]): void {
+    const frame = document.getElementById('viewport-frame');
+    const frameW = frame?.clientWidth || window.innerWidth;
+    const rightSafeBoundary = this.effectiveMobile
+      ? frameW * 0.56
+      : frameW - Math.min(418, frameW * 0.34) - 180;
+
     for (const pt of points) {
       const el = this.pinElements.get(pt.id);
       if (!el) continue;
@@ -429,10 +462,11 @@ export class ExhibitionApp {
         el.style.display = 'none';
         continue;
       }
-      el.style.display = 'inline-flex';
+      el.style.display = 'grid';
       el.style.left = `${pt.x.toFixed(1)}px`;
       el.style.top = `${pt.y.toFixed(1)}px`;
       el.classList.toggle('occluded', pt.occluded);
+      el.classList.toggle('flip-left', pt.x > 150 && pt.x > rightSafeBoundary);
     }
   }
 
@@ -473,6 +507,9 @@ export class ExhibitionApp {
       body.querySelectorAll<HTMLButtonElement>('[data-hotspot-card]').forEach((card) => {
         card.addEventListener('click', () => {
           this.handleUserActivity();
+          if (this.effectiveMobile && this.drawerState === 'full') {
+            this.setDrawerState('half');
+          }
           this.activateHotspot(card.dataset.hotspotCard!, false);
           this.syncHotspotActiveStates();
         });
@@ -526,9 +563,79 @@ export class ExhibitionApp {
     `;
   }
 
+  private disableRakingLight(): void {
+    this.rakingEnabled = false;
+    if (this.inspectorMode === 'raking') {
+      this.inspectorMode = 'none';
+    }
+    this.stage.setRakingLight({
+      enabled: false,
+      azimuthDeg: this.rakingAzimuth,
+      elevationDeg: this.rakingElevation,
+      pointerFollow: this.rakingFollow
+    });
+    document.getElementById('btn-raking-light')!.classList.remove('active');
+    this.renderInspector();
+  }
+
+  private disableReunion(): void {
+    this.reunionEnabled = false;
+    this.reunionExplodePct = 0;
+    if (this.inspectorMode === 'reunion') {
+      this.inspectorMode = 'none';
+    }
+    document.getElementById('btn-reunion')!.classList.remove('active');
+    this.stage.setReunionExplode(0);
+    this.stage.loadRelic(this.currentRelic, this.effectiveQuality, { reunion: false });
+    this.renderInspector();
+  }
+
+  private initLayoutMetricsObserver(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    this.layoutObserver = new ResizeObserver(() => this.syncLayoutMetrics());
+    const targets = [
+      document.getElementById('viewport-frame'),
+      document.querySelector('.pavilion-header'),
+      document.getElementById('drawer-handle'),
+      document.querySelector('.plaque-header'),
+      document.getElementById('relic-dock')
+    ];
+    targets.forEach((el) => {
+      if (el) this.layoutObserver!.observe(el);
+    });
+  }
+
+  private syncLayoutMetrics(): void {
+    const frame = document.getElementById('viewport-frame');
+    if (!frame) return;
+
+    const header = frame.querySelector<HTMLElement>('.pavilion-header');
+    if (header && header.offsetHeight > 0) {
+      frame.style.setProperty('--header-h', `${header.offsetHeight}px`);
+    }
+
+    const dock = document.getElementById('relic-dock');
+    if (dock && !this.effectiveMobile && dock.offsetHeight > 0) {
+      frame.style.setProperty('--dock-h', `${dock.offsetHeight}px`);
+    }
+
+    const handle = document.getElementById('drawer-handle');
+    const plaqueHeader = frame.querySelector<HTMLElement>('.plaque-header');
+    if (handle && plaqueHeader && this.effectiveMobile) {
+      const peekPx = handle.offsetHeight + plaqueHeader.offsetHeight + 2;
+      if (peekPx > 80) {
+        frame.style.setProperty('--peek-visible', `${peekPx}px`);
+      }
+    }
+  }
+
   private renderInspector(): void {
+    const shell = document.getElementById('app-shell')!;
     const box = document.getElementById('floating-inspector')!;
-    if (this.inspectorMode === 'none') {
+    const isOpen = this.inspectorMode !== 'none';
+    shell.classList.toggle('inspector-open', isOpen);
+
+    if (!isOpen) {
       box.classList.add('hidden');
       box.innerHTML = '';
       return;
@@ -540,7 +647,10 @@ export class ExhibitionApp {
       box.innerHTML = `
         <div class="inspector-title-row">
           <strong>观物侧光手电 · 斜射显纹</strong>
-          <button type="button" id="btn-close-inspector" class="inspector-close">收起</button>
+          <div class="inspector-actions">
+            <button type="button" id="btn-turnoff-raking" class="inspector-action-btn">关闭侧光</button>
+            <button type="button" id="btn-close-inspector" class="inspector-close">收起</button>
+          </div>
         </div>
         <div class="slider-row">
           <div class="slider-label">
@@ -562,7 +672,12 @@ export class ExhibitionApp {
         </label>
       `;
 
+      document.getElementById('btn-turnoff-raking')!.addEventListener('click', () => {
+        this.handleUserActivity();
+        this.disableRakingLight();
+      });
       document.getElementById('btn-close-inspector')!.addEventListener('click', () => {
+        this.handleUserActivity();
         this.inspectorMode = 'none';
         this.renderInspector();
       });
@@ -592,7 +707,10 @@ export class ExhibitionApp {
       box.innerHTML = `
         <div class="inspector-title-row">
           <strong>M.C. 440 西周青铜罍 · 器盖合璧</strong>
-          <button type="button" id="btn-close-inspector" class="inspector-close">收起</button>
+          <div class="inspector-actions">
+            <button type="button" id="btn-turnoff-reunion" class="inspector-action-btn">退出合璧</button>
+            <button type="button" id="btn-close-inspector" class="inspector-close">收起</button>
+          </div>
         </div>
         <div class="slider-row">
           <div class="slider-label">
@@ -603,7 +721,12 @@ export class ExhibitionApp {
         </div>
       `;
 
+      document.getElementById('btn-turnoff-reunion')!.addEventListener('click', () => {
+        this.handleUserActivity();
+        this.disableReunion();
+      });
       document.getElementById('btn-close-inspector')!.addEventListener('click', () => {
+        this.handleUserActivity();
         this.inspectorMode = 'none';
         this.renderInspector();
       });
@@ -619,9 +742,18 @@ export class ExhibitionApp {
 
   private setDrawerState(state: DrawerState): void {
     this.drawerState = state;
+    const shell = document.getElementById('app-shell')!;
+    shell.classList.remove('drawer-state-peek', 'drawer-state-half', 'drawer-state-full');
+    shell.classList.add(`drawer-state-${state}`);
+
     const panel = document.getElementById('curatorial-panel')!;
     panel.classList.remove('drawer-peek', 'drawer-half', 'drawer-full');
     panel.classList.add(`drawer-${state}`);
+
+    if (this.effectiveMobile && state !== 'peek' && this.inspectorMode !== 'none') {
+      this.inspectorMode = 'none';
+      this.renderInspector();
+    }
 
     const expandBtn = document.getElementById('btn-mob-expand')!;
     expandBtn.textContent =
